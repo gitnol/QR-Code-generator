@@ -1,0 +1,32 @@
+Bilder: 12000  (Training 8400, Validierung 1800, Test 1800)
+Bildgröße: (128, 128), Ziel: mask, Klassen: ['0', '1', '2', '3', '4', '5', '6', '7']
+Zufallsrate (Raten): 12.5%
+Lernbare Parameter: 548,744
+Epoche  1: Verlust 2.0806  Train-Genauigkeit  12.8%  Val-Genauigkeit  13.5%
+Epoche  2: Verlust 2.0792  Train-Genauigkeit  13.4%  Val-Genauigkeit  11.6%
+Epoche  3: Verlust 2.0791  Train-Genauigkeit  13.4%  Val-Genauigkeit  11.6%
+Epoche  4: Verlust 2.0791  Train-Genauigkeit  13.4%  Val-Genauigkeit  11.6%
+Epoche  5: Verlust 2.0791  Train-Genauigkeit  13.4%  Val-Genauigkeit  11.6%
+Epoche  6: Verlust 2.0789  Train-Genauigkeit  13.4%  Val-Genauigkeit  11.6%
+Epoche  7: Verlust 2.0790  Train-Genauigkeit  13.4%  Val-Genauigkeit  11.6%
+Epoche  8: Verlust 2.0789  Train-Genauigkeit  13.4%  Val-Genauigkeit  11.6%
+Epoche  9: Verlust 2.0789  Train-Genauigkeit  13.4%  Val-Genauigkeit  11.6%
+Epoche 10: Verlust 2.0789  Train-Genauigkeit  13.4%  Val-Genauigkeit  11.6%
+Epoche 11: Verlust 2.0790  Train-Genauigkeit  13.4%  Val-Genauigkeit  11.6%
+Epoche 12: Verlust 2.0788  Train-Genauigkeit  13.4%  Val-Genauigkeit  11.6%
+Epoche 13: Verlust 2.0790  Train-Genauigkeit  13.4%  Val-Genauigkeit  11.6%
+Epoche 14: Verlust 2.0790  Train-Genauigkeit  13.4%  Val-Genauigkeit  11.6%
+Epoche 15: Verlust 2.0789  Train-Genauigkeit  13.4%  Val-Genauigkeit  11.6%
+
+Test-Genauigkeit (bestes Modell): 13.7%
+Verwechslungsmatrix (Zeile = richtig, Spalte = vorhergesagt):
+          0     1     2     3     4     5     6     7
+    0     0     0     0     0     0     0     0   213
+    1     0     0     0     0     0     0     0   228
+    2     0     0     0     0     0     0     0   210
+    3     0     0     0     0     0     0     0   220
+    4     0     0     0     0     0     0     0   228
+    5     0     0     0     0     0     0     0   219
+    6     0     0     0     0     0     0     0   235
+    7     0     0     0     0     0     0     0   247
+Modell gespeichert: ml/klassifikator/modell_mask_v1-10.pt

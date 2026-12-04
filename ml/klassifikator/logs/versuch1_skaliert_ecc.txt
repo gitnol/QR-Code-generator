@@ -1,0 +1,28 @@
+Bilder: 12000  (Training 8400, Validierung 1800, Test 1800)
+Bildgröße: (128, 128), Ziel: ecc, Klassen: ['L', 'M', 'Q', 'H']
+Zufallsrate (Raten): 25.0%
+Lernbare Parameter: 548,228
+Epoche  1: Verlust 1.3870  Train-Genauigkeit  25.0%  Val-Genauigkeit  24.7%
+Epoche  2: Verlust 1.3867  Train-Genauigkeit  24.6%  Val-Genauigkeit  23.8%
+Epoche  3: Verlust 1.3862  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche  4: Verlust 1.3863  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche  5: Verlust 1.3862  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche  6: Verlust 1.3862  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche  7: Verlust 1.3862  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche  8: Verlust 1.3862  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche  9: Verlust 1.3862  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche 10: Verlust 1.3862  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche 11: Verlust 1.3862  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche 12: Verlust 1.3862  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche 13: Verlust 1.3861  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche 14: Verlust 1.3862  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche 15: Verlust 1.3862  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+
+Test-Genauigkeit (bestes Modell): 24.4%
+Verwechslungsmatrix (Zeile = richtig, Spalte = vorhergesagt):
+          L     M     Q     H
+    L     0     0   441     0
+    M     0     0   473     0
+    Q     0     0   440     0
+    H     0     0   446     0
+Modell gespeichert: ml/klassifikator/modell_ecc_v1-10.pt

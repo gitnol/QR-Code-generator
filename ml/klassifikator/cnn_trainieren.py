@@ -24,11 +24,13 @@ from torch.utils.data import DataLoader, TensorDataset
 # ---------------------------------------------------------------------------
 # 1) Daten laden
 # ---------------------------------------------------------------------------
-def daten_laden(ordner: str, ziel: str):
+def daten_laden(ordner: str, ziel: str, ausschnitt: int = 0):
     bilder, labels = [], []
     with open(os.path.join(ordner, "labels.csv"), encoding="utf-8") as f:
         for zeile in csv.DictReader(f):
             bild = np.array(Image.open(os.path.join(ordner, "bilder", zeile["datei"])), dtype=np.float32)
+            if ausschnitt:                     # nur die linke obere Ecke behalten
+                bild = bild[:ausschnitt, :ausschnitt]
             bilder.append(bild / 255.0)        # Pixelwerte von 0..255 auf 0..1 bringen
             labels.append(int(zeile[ziel]))
     x = torch.tensor(np.stack(bilder)).unsqueeze(1)  # Form: (Anzahl, 1 Kanal, Höhe, Breite)
@@ -55,16 +57,22 @@ def aufteilen(x, y, seed: int):
 class KleinesCNN(nn.Module):
     def __init__(self, anzahl_klassen: int):
         super().__init__()
-        # "Merkmals-Extraktor": Faltungsschichten finden lokale Muster (Kanten, Ecken, Punktmuster)
+        # "Merkmals-Extraktor": Faltungsschichten finden lokale Muster (Kanten, Ecken, Punktmuster).
+        # BatchNorm2d normalisiert die Zwischenwerte jeder Schicht. Ohne sie blieb das Netz
+        # bei gemischten QR-Versionen beim Raten hängen (siehe README, Runde 2).
         self.merkmale = nn.Sequential(
-            nn.Conv2d(1, 16, kernel_size=3, padding=1), nn.ReLU(), nn.MaxPool2d(2),   # 66 -> 33
-            nn.Conv2d(16, 32, kernel_size=3, padding=1), nn.ReLU(), nn.MaxPool2d(2),  # 33 -> 16
-            nn.Conv2d(32, 64, kernel_size=3, padding=1), nn.ReLU(), nn.MaxPool2d(2),  # 16 -> 8
+            nn.Conv2d(1, 16, kernel_size=3, padding=1), nn.BatchNorm2d(16), nn.ReLU(), nn.MaxPool2d(2),   # 66 -> 33
+            nn.Conv2d(16, 32, kernel_size=3, padding=1), nn.BatchNorm2d(32), nn.ReLU(), nn.MaxPool2d(2),  # 33 -> 16
+            nn.Conv2d(32, 64, kernel_size=3, padding=1), nn.BatchNorm2d(64), nn.ReLU(), nn.MaxPool2d(2),  # 16 -> 8
         )
         # "Entscheider": vollständig verbundene Schichten machen daraus eine Klasse
         self.klassifikator = nn.Sequential(
             nn.Flatten(),
-            nn.Linear(64 * 8 * 8, 128), nn.ReLU(),
+            # LazyLinear stellt die Eingangsgröße beim ersten Bild selbst fest:
+            # 66-Pixel-Bild -> 64*8*8 Werte, 130-Pixel-Bild -> 64*16*16 Werte
+            # BatchNorm1d hält die Werte vor der ReLU im gesunden Bereich. Ohne sie
+            # "starben" hier fast alle 128 Neuronen (Ausgabe immer 0, siehe README Runde 2).
+            nn.LazyLinear(128), nn.BatchNorm1d(128), nn.ReLU(),
             nn.Dropout(0.3),                  # gegen Auswendiglernen (Overfitting)
             nn.Linear(128, anzahl_klassen),   # ein Ausgabewert ("Logit") pro Klasse
         )
@@ -98,13 +106,16 @@ def main() -> None:
     p.add_argument("--lernrate", type=float, default=1e-3)
     p.add_argument("--batch", type=int, default=64)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--ausschnitt", type=int, default=0,
+                   help="nur die linke obere Ecke mit N x N Pixeln verwenden (0 = ganzes Bild)")
+    p.add_argument("--name", default="", help="Zusatz für den Dateinamen des gespeicherten Modells")
     args = p.parse_args()
 
     torch.manual_seed(args.seed)
     klassennamen = ["L", "M", "Q", "H"] if args.ziel == "ecc" else [str(i) for i in range(8)]
     anzahl_klassen = len(klassennamen)
 
-    x, y = daten_laden(args.daten, args.ziel)
+    x, y = daten_laden(args.daten, args.ziel, args.ausschnitt)
     train_ds, val_ds, test_ds = aufteilen(x, y, args.seed)
     print(f"Bilder: {len(y)}  (Training {len(train_ds)}, Validierung {len(val_ds)}, Test {len(test_ds)})")
     print(f"Bildgröße: {tuple(x.shape[2:])}, Ziel: {args.ziel}, Klassen: {klassennamen}")
@@ -115,6 +126,7 @@ def main() -> None:
     test_loader = DataLoader(test_ds, batch_size=256)
 
     modell = KleinesCNN(anzahl_klassen)
+    modell(x[:2])  # einmal "trocken" durchschicken, damit LazyLinear seine Größe kennt
     print(f"Lernbare Parameter: {sum(p.numel() for p in modell.parameters()):,}")
     verlustfunktion = nn.CrossEntropyLoss()            # misst, wie falsch die Vorhersage ist
     optimierer = torch.optim.Adam(modell.parameters(), lr=args.lernrate)
@@ -149,7 +161,7 @@ def main() -> None:
     for i, n in enumerate(klassennamen):
         print(f"{n:>5} " + " ".join(f"{v:5d}" for v in verwechslung[i].tolist()))
 
-    pfad = os.path.join(os.path.dirname(__file__), f"modell_{args.ziel}.pt")
+    pfad = os.path.join(os.path.dirname(__file__), f"modell_{args.ziel}{args.name}.pt")
     torch.save(modell.state_dict(), pfad)
     print(f"Modell gespeichert: {pfad}")
 

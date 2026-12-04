@@ -22,6 +22,13 @@ python ml/klassifikator/cnn_trainieren.py --ziel mask
 
 Eine Grafikkarte ist nicht nötig.
 
+Mit gemischten QR-Versionen 1 bis 10 (Runde 2, siehe unten):
+
+```bash
+python ml/klassifikator/datensatz_erzeugen.py --anzahl 12000 --min-version 1 --max-version 10 --bildgroesse 130 --ziel ml/klassifikator/daten_v1-10
+python ml/klassifikator/cnn_trainieren.py --ziel ecc --daten ml/klassifikator/daten_v1-10   # ca. 9 Minuten
+```
+
 ---
 
 ## Die Schritte im Überblick
@@ -33,7 +40,7 @@ Ein **Datensatz** ist eine Sammlung von Beispielen. Jedes Beispiel besteht aus e
 Das Skript macht für jedes Bild Folgendes:
 
 1. Es würfelt eine Fehlerkorrekturstufe (0–3) und ein Maskenmuster (0–7).
-2. Es erzeugt einen zufälligen Text mit 1 bis 14 Zeichen.
+2. Es erzeugt einen zufälligen Text, der in die gewählte QR-Version passt.
 3. Es ruft `QrCode.encode_segments(...)` mit genau diesen Einstellungen auf.
    - `boostecl=False` ist wichtig: Sonst erhöht die Bibliothek die Stufe selbst, wenn noch Platz ist, und unser Label wäre falsch.
    - `mask=...` erzwingt das gewünschte Maskenmuster, statt es automatisch wählen zu lassen.
@@ -42,7 +49,7 @@ Das Skript macht für jedes Bild Folgendes:
 
 Weil die Labels gleichmäßig zufällig gewürfelt werden, kommt jede Klasse etwa gleich oft vor. Man nennt das einen **ausgewogenen** Datensatz. Das ist wichtig, weil ein Netz sonst einfach immer die häufigste Klasse raten könnte.
 
-Die Bilder bekommen absichtlich leichte **Störungen** (Rauschen, schwankender Kontrast, Verschiebung um bis zu 2 Pixel), damit sie etwas mehr wie ein echter Scan aussehen. Mit `--ohne-rauschen` bekommt man saubere Bilder.
+Die Bilder bekommen absichtlich leichte **Störungen** (Rauschen, schwankender Kontrast, Verschiebung um bis zu 2 Pixel), damit sie etwas mehr wie ein echter Scan aussehen. Mit `--stoerung keine` bekommt man saubere Bilder, mit `--stoerung stark` deutlich schlechtere.
 
 ### 2. Der Split: Training, Validierung, Test
 
@@ -61,11 +68,11 @@ Warum drei Teile? Ein Netz kann Trainingsbilder auswendig lernen (**Overfitting*
 Ein **CNN** (Convolutional Neural Network) ist auf Bilder spezialisiert. Unseres hat zwei Teile:
 
 - **Merkmals-Extraktor:** drei Faltungsschichten (`Conv2d`). Jede schiebt kleine 3 × 3-Filter über das Bild und sucht nach lokalen Mustern wie Kanten, Ecken oder Punktfolgen. Nach jeder Schicht halbiert `MaxPool2d` die Bildgröße (66 → 33 → 16 → 8), sodass spätere Schichten größere Zusammenhänge sehen.
-- **Entscheider:** zwei vollständig verbundene Schichten (`Linear`) machen aus den gefundenen Merkmalen am Ende **einen Wert pro Klasse**. Die Klasse mit dem höchsten Wert ist die Vorhersage.
+- **Entscheider:** zwei vollständig verbundene Schichten (`LazyLinear` und `Linear`) machen aus den gefundenen Merkmalen am Ende **einen Wert pro Klasse**. Die Klasse mit dem höchsten Wert ist die Vorhersage.
 
-`ReLU` ist eine einfache Aktivierungsfunktion (negative Werte werden zu 0). `Dropout` schaltet beim Training zufällig 30 % der Neuronen ab, damit sich das Netz nicht auf einzelne Neuronen verlässt. Das hilft gegen Overfitting.
+`ReLU` ist eine einfache Aktivierungsfunktion (negative Werte werden zu 0). `BatchNorm` verschiebt und streckt die Zwischenwerte jeder Schicht so, dass sie um 0 herum liegen. Warum das hier lebenswichtig ist, steht in Runde 2. `LazyLinear` stellt beim ersten Bild selbst fest, wie viele Werte hereinkommen, deshalb funktioniert dasselbe Netz für 66- und 130-Pixel-Bilder. `Dropout` schaltet beim Training zufällig 30 % der Neuronen ab, damit sich das Netz nicht auf einzelne Neuronen verlässt. Das hilft gegen Overfitting.
 
-Das Netz hat etwa 550.000 lernbare Zahlen (**Parameter** oder **Gewichte**). Am Anfang sind sie zufällig.
+Das Netz hat bei 66-Pixel-Bildern etwa 550.000 lernbare Zahlen (bei 130 Pixeln etwa 2,1 Millionen) (**Parameter** oder **Gewichte**). Am Anfang sind sie zufällig.
 
 ### 4. Die Trainingsschleife
 
@@ -97,6 +104,8 @@ Die **Verwechslungsmatrix** zeigt, welche Klassen miteinander verwechselt werden
 
 ## Ergebnisse der ersten Version
 
+*(Diese Zahlen stammen aus Runde 1, noch ohne BatchNorm. Die aktuellen Zahlen stehen in Runde 2.)*
+
 Gemessen mit 8.000 Bildern, Seed 42, auf einer CPU mit 4 Kernen:
 
 | Ziel | Zufallsrate | Test-Genauigkeit | Dauer |
@@ -112,20 +121,63 @@ Ein QR-Code verrät seine Fehlerkorrekturstufe und sein Maskenmuster selbst: Dir
 
 Das ist eine wichtige Lektion fürs maschinelle Lernen: **Ein Netz findet immer den einfachsten Weg zur richtigen Antwort.** Eine hohe Genauigkeit sagt nicht, *wie* es zu der Antwort kommt.
 
+## Runde 2: Größere QR-Versionen (1 bis 10 gemischt)
+
+Jetzt bekommt jedes Bild zufällig eine Version zwischen 1 (21 × 21 Module) und 10 (57 × 57 Module). Die Texte sind so lang, dass sie die jeweilige Version gut füllen. Maske und Stufe werden wie bisher gewürfelt.
+
+![Beispiele mit Versionen 1 bis 10](beispiele_versionen.png)
+
+*Von links: Version 5, 6, 1, 9, 1, 8.*
+
+Problem: Die Bilder sind jetzt unterschiedlich groß, ein Netz will aber immer gleich große Eingaben. Dafür gibt es zwei Wege (`--anpassung`):
+
+- **auffuellen** (Standard): Der Code wird oben links auf eine weiße Fläche mit 130 × 130 Pixeln gelegt. Jedes Modul bleibt 2 Pixel groß, und die Formatbits am linken oberen Eck liegen immer an derselben Stelle.
+- **skalieren**: Der ganze Code wird auf 128 × 128 Pixel gestreckt oder gestaucht. Je nach Version ist ein Modul dann 2 bis 4,4 Pixel groß, und die Formatbits wandern.
+
+### Die Fehlersuche (die eigentliche Lektion dieser Runde)
+
+Der erste Versuch ging komplett schief. Egal ob skaliert oder aufgefüllt, mit oder ohne BatchNorm in den Faltungsschichten, mit kleinerer Lernrate oder kleinerem Bildausschnitt: Das Netz blieb nach der ersten Epoche bei 25 % (ECC) bzw. 13 % (Maske) stehen und sagte **für jedes Bild dieselbe Klasse** voraus. Die Logs liegen in `logs/versuch*.txt`.
+
+Ein Blick ins Innere zeigte die Ursache. Ich habe gezählt, wie viele der 128 Neuronen im Entscheider überhaupt noch etwas anderes als 0 ausgeben:
+
+| Trainingsschritt | 0 | 10 | 20 | 40 | 80 |
+|---|---|---|---|---|---|
+| aktive Neuronen (von 128) | 62 | 20 | 12 | 2 | 2 |
+
+Das nennt man **sterbende ReLUs** (*dying ReLU*): Wenn die Eingabe eines ReLU-Neurons bei allen Bildern negativ wird, gibt es immer 0 aus. Dann bekommt es auch keinen Gradienten mehr und kann sich nie wieder erholen. Sind fast alle tot, kann das Netz nur noch den Durchschnitt raten. Bei den kleinen Bildern aus Runde 1 ging es knapp gut, bei den großen Bildern kippte es jedes Mal.
+
+Die Lösung war eine einzige Zeile: `BatchNorm1d(128)` direkt vor der ReLU im Entscheider. Sie hält die Werte um 0 herum, sodass immer ein Teil der Neuronen positiv bleibt. Danach waren nach 80 Schritten alle 128 Neuronen aktiv, und das Training lief sofort los.
+
+**Merke:** Wenn die Genauigkeit genau auf der Zufallsrate festklebt und der Verlust bei ln(Klassenzahl) steht (1,386 bei 4 Klassen, 2,079 bei 8), sagt das Netz konstant dasselbe. Dann lohnt ein Blick in die Zwischenschichten statt an der Lernrate zu drehen.
+
+### Ergebnisse Runde 2 (mit BatchNorm im Entscheider)
+
+| Datensatz | Ziel | Zufallsrate | Test-Genauigkeit | Dauer (CPU, 4 Kerne) |
+|---|---|---|---|---|
+| Version 2, 8.000 Bilder, 66 px | ECC | 25 % | **100,0 %** | 2 Min. |
+| Version 2, 8.000 Bilder, 66 px | Maske | 12,5 % | **99,9 %** | 2 Min. |
+| Versionen 1–10, 12.000 Bilder, aufgefüllt 130 px | ECC | 25 % | **100,0 %** | 9 Min. |
+| Versionen 1–10, 12.000 Bilder, aufgefüllt 130 px | Maske | 12,5 % | **99,6 %** | 9 Min. |
+| Versionen 1–10, 12.000 Bilder, skaliert 128 px | ECC | 25 % | **95,9 %** | 11 Min. |
+
+Auffällig: Beim **Skalieren** erreicht das Netz auf den Trainingsbildern 100 %, auf der Validierung aber nur etwa 93 %. Diese Lücke ist **Overfitting**. Weil die Formatbits je nach Version woanders liegen und unterschiedlich groß sind, ist die Aufgabe schwerer und das Netz lernt teilweise einzelne Bilder auswendig, statt die Regel zu finden. Beim **Auffüllen** liegen die Formatbits immer gleich, und das Problem verschwindet. Echte QR-Scanner machen übrigens genau das Gleiche: Sie suchen zuerst die drei Eck-Quadrate und richten den Code daran aus, bevor sie irgendetwas auslesen.
+
+Die Logs aller Läufe liegen in `logs/final_*.txt`.
+
 ## Ideen zum Weiterexperimentieren
 
 - **Formatbits verstecken:** Die Bereiche mit den Formatbits im Bild weiß übermalen. Dann muss das Netz die Maske am Muster der Datenmodule erkennen. Das ist viel schwerer.
 - **Weniger Daten:** `--anzahl 500` und beobachten, wie Training- und Validierungsgenauigkeit auseinanderlaufen (Overfitting).
 - **Stärkere Störungen:** mehr Rauschen, Drehungen, Unschärfe.
-- **Verschiedene QR-Versionen:** Bilder unterschiedlicher Größe auf eine feste Größe skalieren.
+- **Skalieren verbessern:** Mehr Daten oder Augmentierung, um die Lücke beim skalierten Datensatz zu schließen.
 - **Lernrate verändern:** `--lernrate 0.1` (zu groß, lernt nichts) oder `--lernrate 0.00001` (zu klein, sehr langsam).
 
 ## Getroffene Annahmen
 
 Diese Punkte habe ich für die erste Version selbst festgelegt. Sie lassen sich leicht ändern:
 
-1. Immer **QR-Version 2** (25 × 25 Module), damit alle Bilder gleich groß sind.
-2. Zufällige Texte aus Buchstaben und Ziffern, 1 bis 14 Zeichen.
-3. 2 Pixel pro Modul, 4 Module weißer Rand, also 66 × 66 Pixel.
+1. Standard ist **QR-Version 2** (25 × 25 Module). In Runde 2 Versionen 1 bis 10, aufgefüllt auf 130 × 130 Pixel.
+2. Zufällige Texte aus Buchstaben und Ziffern, 1 Zeichen bis zur Kapazität der Version (geschätzt als Nutzdaten-Codewörter minus 3).
+3. 2 Pixel pro Modul, 4 Module weißer Rand, bei Version 2 also 66 × 66 Pixel.
 4. Leichte Störungen sind standardmäßig an.
 5. Split 70 / 15 / 15, 15 Epochen, Batchgröße 64, Lernrate 0,001.
