@@ -113,7 +113,7 @@ def main():
     bitfehler_vorher = (x != y).mean() * 100
     bitfehler_nachher = (vb != y).mean() * 100
     print(f"\nBitfehler in den 208 Datenbits: vorher {bitfehler_vorher:.2f}%, nach Transformer {bitfehler_nachher:.2f}%")
-    torch.save(modell.state_dict(), "exp2_transformer.pt")
+    torch.save(modell.state_dict(), "zusatz_transformer.pt")
 
 
 if __name__ == "__main__":

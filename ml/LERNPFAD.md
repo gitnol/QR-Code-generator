@@ -15,7 +15,8 @@ qr-fec-netz/
     ├── schritt1_bild_zu_daten.py← das neuronale Netz + Training
     ├── vergleich.py             ← Netz gegen klassische Fehlerkorrektur
     ├── auswertung.py            ← Hilfsfunktionen für Kennzahlen
-    ├── zusatz_fec_transformer.py← Zusatz: lernt ein Transformer Reed-Solomon? (noch nicht gelaufen)
+    ├── schritt2_hybrid.py       ← Hybrid: Netz liest Module, Reed-Solomon korrigiert
+    ├── zusatz_fec_transformer.py← Zusatz: lernt ein Transformer Reed-Solomon?
     └── log_*.txt, vergleich_*.txt ← Ausgaben meiner Läufe zum Nachlesen
 ```
 
@@ -128,6 +129,24 @@ Ideen, jeweils nur eine Sache ändern und wieder vergleichen:
 - In `qr_werkzeuge.py` → `beschaedige_bild`: eine Störung abschalten und schauen, welche das Netz am meisten stört.
 - `python zusatz_fec_transformer.py`: Kann ein Transformer allein die Fehlerkorrektur lernen?
 
+## Schritt 7 – Hybrid: Netz liest, Reed-Solomon korrigiert (ca. 20 Min.)
+
+**Lesen:** `ml/schritt2_hybrid.py`. Der Modul-Leser hat nur 130 000 Parameter und gibt
+21 × 21 Werte aus statt 136 Bits. Die Funktion `hybrid_dekodieren` übergibt dann an Reed-Solomon.
+
+```bash
+python schritt2_hybrid.py --stufe 2
+python vergleich.py schritt1_modell_stufe2.pt --hybrid schritt2_modulleser_stufe2.pt --stufe 2
+```
+
+**Was passiert:** Die neue Spalte „Hybrid“ ist in fast allen Zeilen weit vorn, auch jenseits von
+3 kaputten Codewörtern. Die Erklärung steht im README unter „Runde 2“: Das Netz liest besser ab,
+Reed-Solomon korrigiert optimal.
+
+**Merksatz:** Ein Netz muss nicht alles lernen. Wo es eine beweisbar optimale Formel gibt, nimmt
+man die Formel und lässt das Netz den Teil machen, für den es keine Formel gibt (Ablesen aus
+unsauberen Bildern).
+
 ## Begriffe zum Nachschlagen
 
 | Begriff | kurz erklärt |
@@ -141,3 +160,5 @@ Ideen, jeweils nur eine Sache ändern und wieder vergleichen:
 | Faltung (Conv) | kleiner Filter, der übers Bild wandert und Muster erkennt |
 | Epoche / Schritt | ein Schritt = ein Stapel Beispiele (hier 64) |
 | Überanpassung | Netz ist auf Trainingsdaten gut, auf neuen schlechter |
+| Hybrid | Netz für das Ablesen, klassische Formel für die Fehlerkorrektur |
+| Erweiterte Faltung (dilation) | Filter mit Lücken: sieht einen größeren Bildausschnitt bei gleich vielen Gewichten |
