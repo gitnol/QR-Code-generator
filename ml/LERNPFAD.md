@@ -63,7 +63,7 @@ gelesen und es wird geprüft, ob exakt die Eingabedaten herauskommen. Zum Schlus
 absichtlich kaputt gemacht und Reed-Solomon repariert sie. „Selbsttest ok“ heißt: alles stimmt.
 
 **Selbst probieren:** Ändere im Selbsttest `kaputt[[0, 5, 20]]` auf 4 Positionen,
-z. B. `kaputt[[0, 5, 20, 22]]`. Jetzt schlägt die Korrektur fehl. Das ist die Grenze von 3 Fehlern.
+z. B. `kaputt[[0, 5, 20, 22]]`. Jetzt meldet das Skript, dass Reed-Solomon nicht mehr reparieren kann. Das ist die Grenze von 3 Fehlern.
 
 ## Schritt 3 – Das neuronale Netz (20 Min. lesen, 15–30 Min. Training)
 

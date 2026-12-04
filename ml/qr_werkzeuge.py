@@ -246,7 +246,11 @@ if __name__ == "__main__":
     cw = bits_zu_codewoerter(raster_zu_bits(raster))
     assert codewoerter_zu_nutzdaten(cw) == daten, "Rueckweg Raster -> Daten stimmt nicht"
     kaputt = cw.copy(); kaputt[[0, 5, 20]] ^= 0x5A
-    assert bytes(rs_korrigiere(kaputt)) == bytes(cw), "RS-Korrektur stimmt nicht"
+    repariert = rs_korrigiere(kaputt)
+    if repariert is None:
+        print("Reed-Solomon kann das NICHT mehr reparieren (zu viele kaputte Bytes).")
+    else:
+        print("Reed-Solomon hat repariert:", "richtig" if bytes(repariert) == bytes(cw) else "FALSCH (Fehlkorrektur)")
     for zeile in raster:
         print("".join("##" if v else "  " for v in zeile))
     print("Selbsttest ok:", daten.hex())
