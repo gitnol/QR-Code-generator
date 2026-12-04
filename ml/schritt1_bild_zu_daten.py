@@ -72,6 +72,32 @@ class BildZuDaten(nn.Module):
         return self.kopf(self.augen(x))
 
 
+class BildZuDatenV2(BildZuDaten):
+    """Wie BildZuDaten, aber mit staerkeren "Augen": erweiterte Faltungen (dilation)
+    sehen grosse Teile des Codes auf einmal. Das hilft bei Perspektive und Schatten."""
+
+    def __init__(self, k=48):
+        super().__init__()
+
+        def cbr(ein, aus, kern=3, s=1, d=1):
+            return nn.Sequential(nn.Conv2d(ein, aus, kern, s, d * (kern // 2), dilation=d),
+                                 nn.BatchNorm2d(aus), nn.ReLU())
+
+        self.augen = nn.Sequential(
+            cbr(1, 32, 5, 2), cbr(32, 32), cbr(32, k, 3, 2),
+            cbr(k, k), cbr(k, k, d=2), cbr(k, k, d=4), cbr(k, k, d=8), cbr(k, k),
+            nn.Conv2d(k, 4, 1),
+        )
+
+
+def lade_modell(pfad):
+    """Erkennt anhand der gespeicherten Gewichte, ob V1 oder V2."""
+    zustand = torch.load(pfad)
+    modell = BildZuDatenV2() if "augen.7.0.weight" in zustand else BildZuDaten()
+    modell.load_state_dict(zustand)
+    return modell.eval()
+
+
 def klassisch(bilder, bits):
     """Klassischer Weg ohne KI, mit Reed-Solomon."""
     ok_roh = ok_rs = 0
@@ -95,6 +121,9 @@ def main():
     p.add_argument("--train", type=int, default=60000)
     p.add_argument("--test", type=int, default=2000)
     p.add_argument("--stufe", type=int, default=2, help="1 = einfache Schaeden, 2 = mit Perspektive usw.")
+    p.add_argument("--v2", action="store_true", help="staerkere Augen (BildZuDatenV2)")
+    p.add_argument("--frisch", action="store_true",
+                   help="alle 500 Schritte 5%% des Datensatzes durch neue Beispiele ersetzen (weniger Auswendiglernen)")
     a = p.parse_args()
 
     t0 = time.time()
@@ -103,7 +132,8 @@ def main():
     heil_b, heil_y = erzeuge_daten(500, 7, anteil_heil=1.0)
     print(f"Daten erzeugt in {time.time()-t0:.0f}s", flush=True)
 
-    modell = BildZuDaten()
+    modell = BildZuDatenV2() if a.v2 else BildZuDaten()
+    praefix = "v2_" if a.v2 else ""
     print("Parameter:", sum(p.numel() for p in modell.parameters()), flush=True)
     opt = torch.optim.AdamW(modell.parameters(), 2e-3, weight_decay=0.01)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, 2e-3, total_steps=a.schritte)
@@ -119,6 +149,11 @@ def main():
         logits = modell(bild_tensor(X[idx]))
         loss = F.binary_cross_entropy_with_logits(logits, Y[idx])
         opt.zero_grad(); loss.backward(); opt.step(); sched.step()
+        if a.frisch and s % 500 == 0:
+            n_neu = a.train // 20
+            neu_b, neu_y = erzeuge_daten(n_neu, 10_000 + s, stufe=a.stufe)
+            ziel = torch.from_numpy(rng.choice(a.train, n_neu, replace=False))
+            X[ziel] = torch.from_numpy(neu_b); Y[ziel] = torch.from_numpy(neu_y).float()
         if s % 250 == 0:
             print(f"Schritt {s:5d}  Verlust {loss.item():.4f}  ({time.time()-t0:.0f}s)", flush=True)
 
@@ -139,7 +174,7 @@ def main():
         print(f"  klassisch ohne Reed-Solomon : {roh*100:5.1f} % alle 17 Bytes richtig")
         print(f"  klassisch mit Reed-Solomon  : {rs*100:5.1f} % alle 17 Bytes richtig  (Bitfehler {bf_k*100:.2f} %)")
         print(f"  neuronales Netz             : {ok_n*100:5.1f} % alle 17 Bytes richtig  (Bitfehler {bf_n*100:.2f} %)")
-    torch.save(modell.state_dict(), f"schritt1_modell_stufe{a.stufe}.pt")
+    torch.save(modell.state_dict(), f"schritt1_modell_{praefix}stufe{a.stufe}.pt")
 
 
 if __name__ == "__main__":

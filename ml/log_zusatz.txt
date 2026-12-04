@@ -1,0 +1,42 @@
+Daten erzeugt in 26s
+/home/user/QR-Code-generator/ml/zusatz_fec_transformer.py:49: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.kern = nn.TransformerEncoder(schicht, schichten)
+Parameter: 1195144
+Schritt   250  Verlust 0.0711  (34s)
+Schritt   500  Verlust 0.0587  (67s)
+Schritt   750  Verlust 0.0643  (98s)
+Schritt  1000  Verlust 0.0559  (130s)
+Schritt  1250  Verlust 0.0614  (163s)
+Schritt  1500  Verlust 0.0601  (197s)
+Schritt  1750  Verlust 0.0671  (233s)
+Schritt  2000  Verlust 0.0634  (266s)
+Schritt  2250  Verlust 0.0700  (299s)
+Schritt  2500  Verlust 0.0650  (335s)
+Schritt  2750  Verlust 0.0612  (369s)
+Schritt  3000  Verlust 0.0694  (403s)
+Schritt  3250  Verlust 0.0606  (436s)
+Schritt  3500  Verlust 0.0717  (469s)
+Schritt  3750  Verlust 0.0531  (505s)
+Schritt  4000  Verlust 0.0606  (539s)
+Schritt  4250  Verlust 0.0628  (572s)
+Schritt  4500  Verlust 0.0622  (606s)
+Schritt  4750  Verlust 0.0634  (641s)
+Schritt  5000  Verlust 0.0556  (677s)
+Schritt  5250  Verlust 0.0631  (712s)
+Schritt  5500  Verlust 0.0654  (746s)
+Schritt  5750  Verlust 0.0600  (781s)
+Schritt  6000  Verlust 0.0548  (817s)
+
+Anteil komplett richtiger Codes (alle 26 Codewoerter korrekt):
+kaputte CW  Anzahl    ohne  Reed-S.  Transf.   Tr.+RS
+         0     718   100.0%   100.0%    99.9%   100.0%
+         1     684     0.0%   100.0%     5.4%   100.0%
+         2     671     0.0%   100.0%     0.7%   100.0%
+         3     459     0.0%   100.0%     0.0%   100.0%
+         4     261     0.0%     0.0%     0.0%    22.2%
+         5     127     0.0%     0.0%     0.0%     4.7%
+         6      55     0.0%     0.0%     0.0%     0.0%
+        7+      25     0.0%     0.0%     0.0%     0.0%
+    gesamt    3000    23.9%    84.4%    25.3%    86.5%
+
+Bitfehler in den 208 Datenbits: vorher 1.40%, nach Transformer 1.33%

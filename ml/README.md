@@ -18,6 +18,9 @@ python qr_werkzeuge.py                                   # Selbsttest, zeigt ein
 python schritt1_bild_zu_daten.py --stufe 2 --schritte 10000 --train 150000   # Training, ca. 30 Min. auf 4 CPU-Kernen
 python vergleich.py schritt1_modell_stufe2.pt --stufe 2  # Netz gegen Reed-Solomon
 python zusatz_fec_transformer.py                         # Zusatz: lernt ein Transformer Reed-Solomon?
+python schritt2_hybrid.py --stufe 2                      # Hybrid: Netz liest Module (ca. 15 Min.)
+python vergleich.py schritt1_modell_stufe2.pt --hybrid schritt2_modulleser_stufe2.pt --stufe 2
+python schritt1_bild_zu_daten.py --stufe 2 --v2 --frisch --schritte 12000 --train 100000   # besseres End-to-End-Netz
 ```
 
 | Datei | Inhalt |
@@ -27,7 +30,8 @@ python zusatz_fec_transformer.py                         # Zusatz: lernt ein Tra
 | `vergleich.py` | Bitgenauer Vergleich Netz gegen klassische Fehlerkorrektur, nach Schadensgrad |
 | `auswertung.py` | Kennzahlen für Raster-Vorhersagen (wird vom Zusatz genutzt) |
 | `zusatz_fec_transformer.py` | Zusatzexperiment: nur die Fehlerkorrektur lernen (Codewörter rein, Codewörter raus) |
-| `log_stufe1.txt`, `log_stufe2.txt` | Ausgaben der Trainingsläufe |
+| `schritt2_hybrid.py` | Hybrid: Netz liest nur die Module, Reed-Solomon korrigiert |
+| `log_*.txt`, `vergleich_*.txt` | Ausgaben der Trainingsläufe und Vergleiche |
 
 ---
 
@@ -115,14 +119,80 @@ Aufgeschlüsselt nach Schaden (Stufe 1, Auszug):
 - Stufe 2 ist für dieses kleine Netz noch zu schwer (der Verlust sinkt am Ende noch). Mehr Training
   und ein besserer Aufbau würden helfen, siehe nächste Schritte.
 
+### Runde 2: Hybrid, Transformer-Zusatz, besseres End-to-End-Netz
+
+**a) Hybrid: Netz liest, Reed-Solomon korrigiert** (`schritt2_hybrid.py`, `vergleich_stufe2_hybrid.txt`)
+
+Das Netz sagt nur noch für jedes Modul „wie sicher schwarz“. Den Rest macht die klassische Kette,
+Reed-Solomon mit Ausfällen eingeschlossen. Das Netz bekommt **keine** Geometrie geschenkt.
+
+| Stufe 2, 3000 Bilder | richtig |
+|---|--:|
+| K1 Orakel-Leser + RS | 46,1 % |
+| K2 Orakel-Leser + RS mit Ausfällen | 51,7 % |
+| End-to-End-Netz (Runde 1) | 4,5 % |
+| **Hybrid** | **82,9 %** |
+
+Woher kommt der Gewinn? Aufgeteilt (1500 Bilder):
+
+| Hybrid-Kette | richtig |
+|---|--:|
+| nur Netz-Leser, ohne Fehlerkorrektur | 42 % |
+| + Reed-Solomon (harte Bits) | 75 % |
+| + Reed-Solomon mit Ausfällen (weiche Werte) | 83 % |
+
+Der Netz-Leser liest also **deutlich besser ab** als der klassische Leser (vor allem bei Schatten
+und Perspektive). Trotzdem verdoppelt Reed-Solomon danach noch die Trefferquote. Netz und
+Fehlerkorrektur ergänzen sich, keiner ersetzt den anderen.
+
+**b) Lernt ein Transformer Reed-Solomon allein?** (`zusatz_fec_transformer.py`, `log_zusatz.txt`)
+
+Eingabe: die 26 gelesenen Codewörter (mit Fehlern), Ausgabe: die 26 richtigen. 1,2 Mio. Parameter,
+6000 Schritte.
+
+| kaputte Codewörter | RS | Transformer | Transformer + RS |
+|--:|--:|--:|--:|
+| 0 | 100 % | 99,9 % | 100 % |
+| 1 | 100 % | 5,4 % | 100 % |
+| 2–3 | 100 % | 0–0,7 % | 100 % |
+| 4 | 0 % | 0 % | **22 %** |
+| 5 | 0 % | 0 % | 4,7 % |
+
+- Die eigentliche Reed-Solomon-Rechnung (Arithmetik in GF(256)) hat der Transformer **nicht** gelernt.
+  Er kopiert fast nur. Das deckt sich mit der Forschung: algebraische Codes sind für Netze sehr schwer.
+- Aber: Er hat gelernt, dass die ersten 12 Bits **immer gleich** sind (Modus „Bytes“ = `0100` und
+  Länge 17). Ist eins dieser Bits kaputt, repariert er es. Dadurch hat RS danach ein kaputtes Byte
+  weniger, und Fälle mit 4 kaputten Bytes werden lösbar.
+- Das ist kein Trick gegen die Theorie: Feste, bekannte Bits sind zusätzliche Information, die ein
+  klassischer Dekoder genauso nutzen könnte. Ein Netz findet solche Regelmäßigkeiten von selbst.
+
+**c) Besseres End-to-End-Netz** (`--v2 --frisch`, `log_stufe2_v2.txt`, `vergleich_stufe2_v2.txt`)
+
+Zwei Änderungen: stärkere „Augen“ (erweiterte Faltungen wie beim Modul-Leser) und alle 500
+Schritte werden 5 % der Trainingsbeispiele durch neue ersetzt, damit das Netz weniger auswendig lernt.
+12 000 Schritte, ca. 35 Minuten.
+
+| Stufe 2, 3000 Bilder | richtig |
+|---|--:|
+| End-to-End Runde 1 | 4,5 % |
+| **End-to-End Runde 2** | **43,6 %** |
+| K2 Orakel-Leser + RS mit Ausfällen | 51,7 % |
+| Hybrid | 82,9 % |
+| unbeschädigte Codes, End-to-End Runde 2 | 100 % |
+
+- Das End-to-End-Netz ist fast 10-mal besser geworden und liegt jetzt nahe am klassischen Leser,
+  **obwohl** dieser die Geometrie geschenkt bekommt.
+- Bei 6 und mehr kaputten Codewörtern (Orakel-Leser) schafft es oft noch 18–52 %, wo das klassische
+  Verfahren 0–5 % schafft. Auch hier gilt: Das Netz liest besser ab, es überlistet RS nicht.
+- Der Hybrid bleibt klar vorn. Für Zuverlässigkeit ist „Netz liest, RS korrigiert“ derzeit der beste Weg.
+
 **Nächste Schritte (Vorschlag):**
 
-1. **Hybrid:** Netz liest nur das Raster (weiche Werte je Modul), danach klassisches Reed-Solomon
-   mit Ausfällen. Das verbindet das bessere Ablesen des Netzes mit der optimalen Fehlerkorrektur.
-2. Länger trainieren, frische Daten in jedem Schritt statt fester Datensatz, idealerweise auf GPU.
-3. Zusatzexperiment `zusatz_fec_transformer.py` laufen lassen: Lernt ein Transformer Reed-Solomon
-   ganz ohne Bild?
-4. Zufällige Maske statt Maske 0.
+1. Zufällige Maske statt Maske 0, dann größere Versionen mit Blockverschachtelung.
+2. Ein echter Soft-Decision-Dekoder für RS (z. B. Chase oder Koetter-Vardy) statt des einfachen
+   Ausfall-Probierens, als stärkerer klassischer Gegner.
+3. End-to-End mit GPU und deutlich mehr Training.
+4. Text statt Zufallsbytes als getrenntes Experiment: Wie viel bringt Sprach-Vorwissen?
 
 **Warum Zufallsbytes und kein Text?** Text (ASCII) hat Bit 7 fast immer = 0 und eine schiefe
 Buchstabenverteilung. Ein Netz würde das als Vorwissen nutzen und Fehler „erraten“, was Reed-Solomon

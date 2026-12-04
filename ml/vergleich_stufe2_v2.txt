@@ -1,0 +1,16 @@
+Testbilder: 3000, Schadensstufe 2
+kaputte CW  Anzahl    K1 RS  K2 RS+Ausf.     Netz   Hybrid    nur Netz nur klass.  nur Hybr.
+         0     299   100.0%       100.0%    76.3%    96.3%           0         71          0
+         1     570   100.0%       100.0%    65.1%    94.4%           0        199          0
+         2     306   100.0%       100.0%    46.4%    92.5%           0        164          0
+         3     207   100.0%       100.0%    40.1%    93.2%           0        124          0
+         4     151     0.0%        80.1%    39.7%    87.4%          11         72         26
+         5     138     0.0%        27.5%    37.7%    86.2%          37         23         86
+       6-7     192     0.0%         4.7%    51.6%    93.8%          92          2        171
+      8-12     438     0.0%         0.0%    33.8%    77.6%         148          0        340
+     13-26     699     0.0%         0.0%    18.0%    59.1%         126          0        413
+    gesamt    3000    46.1%        51.7%    43.6%    82.9%
+
+'nur Netz'  = Netz richtig, beide klassischen Verfahren falsch
+'nur klass.' = mindestens ein klassisches Verfahren richtig, Netz falsch
+'nur Hybr.'  = Hybrid richtig, beide klassischen Orakel-Verfahren falsch
