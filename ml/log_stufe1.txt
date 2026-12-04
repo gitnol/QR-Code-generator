@@ -1,0 +1,36 @@
+Daten erzeugt in 51s
+Parameter: 3848172
+Schritt   250  Verlust 0.4620  (40s)
+Schritt   500  Verlust 0.3113  (83s)
+Schritt   750  Verlust 0.2726  (126s)
+Schritt  1000  Verlust 0.2234  (164s)
+Schritt  1250  Verlust 0.2254  (203s)
+Schritt  1500  Verlust 0.1617  (242s)
+Schritt  1750  Verlust 0.1702  (281s)
+Schritt  2000  Verlust 0.1276  (322s)
+Schritt  2250  Verlust 0.1318  (363s)
+Schritt  2500  Verlust 0.1104  (404s)
+Schritt  2750  Verlust 0.0785  (447s)
+Schritt  3000  Verlust 0.0777  (486s)
+Schritt  3250  Verlust 0.0650  (526s)
+Schritt  3500  Verlust 0.0554  (568s)
+Schritt  3750  Verlust 0.0541  (611s)
+Schritt  4000  Verlust 0.0426  (653s)
+Schritt  4250  Verlust 0.0293  (692s)
+Schritt  4500  Verlust 0.0265  (730s)
+Schritt  4750  Verlust 0.0205  (768s)
+Schritt  5000  Verlust 0.0273  (806s)
+Schritt  5250  Verlust 0.0132  (846s)
+Schritt  5500  Verlust 0.0110  (883s)
+Schritt  5750  Verlust 0.0126  (920s)
+Schritt  6000  Verlust 0.0099  (956s)
+
+Ergebnis auf neuen, nie gesehenen QR-Codes:
+--- Testmix (80% beschaedigt)
+  klassisch ohne Reed-Solomon :  20.8 % alle 17 Bytes richtig
+  klassisch mit Reed-Solomon  :  21.9 % alle 17 Bytes richtig  (Bitfehler 22.67 %)
+  neuronales Netz             :  43.8 % alle 17 Bytes richtig  (Bitfehler 1.62 %)
+--- nur unbeschaedigte
+  klassisch ohne Reed-Solomon : 100.0 % alle 17 Bytes richtig
+  klassisch mit Reed-Solomon  : 100.0 % alle 17 Bytes richtig  (Bitfehler 0.00 %)
+  neuronales Netz             :  99.6 % alle 17 Bytes richtig  (Bitfehler 0.00 %)

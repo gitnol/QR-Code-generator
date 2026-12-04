@@ -1,0 +1,15 @@
+Testbilder: 3000, Schadensstufe 2
+kaputte CW  Anzahl    K1 RS  K2 RS+Ausf.     Netz    nur Netz nur klass.
+         0     299   100.0%       100.0%    10.0%           0        269
+         1     570   100.0%       100.0%     8.1%           0        524
+         2     306   100.0%       100.0%     5.9%           0        288
+         3     207   100.0%       100.0%     3.9%           0        199
+         4     151     0.0%        80.1%     2.0%           1        119
+         5     138     0.0%        27.5%     4.3%           6         38
+       6-7     192     0.0%         4.7%     3.1%           4          7
+      8-12     438     0.0%         0.0%     2.5%          11          0
+     13-26     699     0.0%         0.0%     0.9%           6          0
+    gesamt    3000    46.1%        51.7%     4.5%
+
+'nur Netz'  = Netz richtig, beide klassischen Verfahren falsch
+'nur klass.' = mindestens ein klassisches Verfahren richtig, Netz falsch
