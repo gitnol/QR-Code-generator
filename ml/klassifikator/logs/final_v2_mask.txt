@@ -1,0 +1,36 @@
+Bilder: 8000  (Training 5600, Validierung 1200, Test 1200)
+Bildgröße: (66, 66), Ziel: mask, Klassen: ['0', '1', '2', '3', '4', '5', '6', '7']
+Zufallsrate (Raten): 12.5%
+Lernbare Parameter: 549,224
+Epoche  1: Verlust 0.7076  Train-Genauigkeit 100.0%  Val-Genauigkeit  99.7%
+Epoche  2: Verlust 0.0510  Train-Genauigkeit 100.0%  Val-Genauigkeit 100.0%
+Epoche  3: Verlust 0.0176  Train-Genauigkeit 100.0%  Val-Genauigkeit 100.0%
+Epoche  4: Verlust 0.0094  Train-Genauigkeit 100.0%  Val-Genauigkeit 100.0%
+Epoche  5: Verlust 0.0061  Train-Genauigkeit 100.0%  Val-Genauigkeit 100.0%
+Epoche  6: Verlust 0.0042  Train-Genauigkeit 100.0%  Val-Genauigkeit 100.0%
+Epoche  7: Verlust 0.0031  Train-Genauigkeit 100.0%  Val-Genauigkeit 100.0%
+Epoche  8: Verlust 0.0025  Train-Genauigkeit 100.0%  Val-Genauigkeit 100.0%
+Epoche  9: Verlust 0.0020  Train-Genauigkeit 100.0%  Val-Genauigkeit 100.0%
+Epoche 10: Verlust 0.0018  Train-Genauigkeit 100.0%  Val-Genauigkeit 100.0%
+Epoche 11: Verlust 0.0014  Train-Genauigkeit 100.0%  Val-Genauigkeit 100.0%
+Epoche 12: Verlust 0.0011  Train-Genauigkeit 100.0%  Val-Genauigkeit 100.0%
+Epoche 13: Verlust 0.0009  Train-Genauigkeit 100.0%  Val-Genauigkeit 100.0%
+Epoche 14: Verlust 0.0009  Train-Genauigkeit 100.0%  Val-Genauigkeit 100.0%
+Epoche 15: Verlust 0.0008  Train-Genauigkeit 100.0%  Val-Genauigkeit 100.0%
+
+Test-Genauigkeit (bestes Modell): 99.9%
+Verwechslungsmatrix (Zeile = richtig, Spalte = vorhergesagt):
+          0     1     2     3     4     5     6     7
+    0   158     0     0     0     0     0     0     0
+    1     0   145     0     0     0     0     0     0
+    2     0     0   149     0     0     0     0     0
+    3     0     0     0   134     0     0     0     0
+    4     0     0     0     0   139     0     0     1
+    5     0     0     0     0     0   156     0     0
+    6     0     0     0     0     0     0   165     0
+    7     0     0     0     0     0     0     0   153
+Modell gespeichert: ml/klassifikator/modell_mask_v2.pt
+
+real	1m55.105s
+user	6m16.459s
+sys	1m5.571s

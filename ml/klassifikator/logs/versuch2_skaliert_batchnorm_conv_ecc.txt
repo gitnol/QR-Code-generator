@@ -1,0 +1,22 @@
+Epoche  1: Verlust 1.4574  Train-Genauigkeit  26.1%  Val-Genauigkeit  25.7%
+Epoche  2: Verlust 1.3861  Train-Genauigkeit  25.0%  Val-Genauigkeit  24.7%
+Epoche  3: Verlust 1.3862  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche  4: Verlust 1.3862  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche  5: Verlust 1.3862  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche  6: Verlust 1.3861  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche  7: Verlust 1.3862  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche  8: Verlust 1.3862  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche  9: Verlust 1.3861  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche 10: Verlust 1.3862  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche 11: Verlust 1.3862  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche 12: Verlust 1.3862  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche 13: Verlust 1.3861  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche 14: Verlust 1.3862  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Epoche 15: Verlust 1.3862  Train-Genauigkeit  25.8%  Val-Genauigkeit  26.2%
+Test-Genauigkeit (bestes Modell): 24.4%
+
+real	10m39.151s
+user	35m29.015s
+sys	5m48.568s
+
+[exited with code 0]
