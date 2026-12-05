@@ -157,6 +157,7 @@ def beschaedige_bild(bild: np.ndarray, rng: np.random.Generator, stufe: int = 2,
     ungleichmaessiges Licht/Schatten, Bewegungsunschaerfe, JPEG-Artefakte."""
     import cv2
     b = bild.copy()
+    BILD = b.shape[0]          # funktioniert fuer jede Bildgroesse (auch groessere Versionen)
     # --- Geometrie: Drehung + Groesse + Verschiebung, ab Stufe 2 als Perspektive
     winkel = np.deg2rad(rng.uniform(-6, 6))
     skala = rng.uniform(0.95, 1.05)
@@ -202,7 +203,7 @@ def beschaedige_bild(bild: np.ndarray, rng: np.random.Generator, stufe: int = 2,
     return (b, H) if mit_geometrie else b
 
 
-def orakel_lesen(bild: np.ndarray, H: np.ndarray) -> np.ndarray:
+def orakel_lesen(bild: np.ndarray, H: np.ndarray, GROESSE: int = GROESSE) -> np.ndarray:
     """Klassischer Leser mit PERFEKT bekannter Geometrie (staerkste faire Vergleichsbasis):
     rechnet die Modulmitten mit der wahren Verzerrung H ins Bild um und liest dort den Grauwert.
     Gibt "weiche" Werte zurueck: >0 eher schwarz, <0 eher weiss, Betrag = Sicherheit."""

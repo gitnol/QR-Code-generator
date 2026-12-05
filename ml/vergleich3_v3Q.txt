@@ -1,0 +1,23 @@
+Version 3-Q: 29x29 Module, 2 Block/Bloecke, Daten [17, 17] + je 18 ECC, 32 Nutzbytes
+  500/2000 ausgewertet (150s)
+  1000/2000 ausgewertet (300s)
+  1500/2000 ausgewertet (449s)
+  2000/2000 ausgewertet (600s)
+
+K = klassischer Orakel-Leser (Geometrie geschenkt), H = Hybrid (Netz liest), E2E = Bild -> Netz -> Bytes
+Spalten: Anteil mit ALLEN 32 Nutzbytes korrekt. Maske zufaellig (0-7).
+RS garantiert je Block bis 9 kaputte Codewoerter (2 Block/Bloecke, zusammen hoechstens 18).
+
+kaputte CW  Anzahl     K rs  K ausf.  K chase     H rs  H ausf.  H chase      E2E
+         0     127   100.0%   100.0%   100.0%    88.2%    96.9%    96.9%     0.8%
+         1     312   100.0%   100.0%   100.0%    86.5%    96.2%    96.2%     1.3%
+         2     159   100.0%   100.0%   100.0%    83.0%    95.0%    95.0%     0.6%
+       3-8     387   100.0%   100.0%   100.0%    78.6%    92.8%    92.8%     0.5%
+      9-17     237    88.2%    97.9%   100.0%    80.2%    91.1%    91.6%     0.0%
+        18      31    25.8%    80.6%   100.0%    77.4%    93.5%    93.5%     0.0%
+     19-20      55     0.0%    61.8%    87.3%    70.9%    81.8%    81.8%     0.0%
+     21-35     321     0.0%    12.1%    17.8%    62.3%    79.8%    81.0%     0.3%
+     36-70     371     0.0%     0.0%     0.0%    42.6%    51.2%    53.4%     0.0%
+    gesamt    2000    60.1%    65.8%    67.9%    71.5%    83.5%    84.1%     0.4%
+
+Hybrid+Chase richtig, Orakel+Chase falsch: 410   umgekehrt: 86

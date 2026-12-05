@@ -21,6 +21,11 @@ python zusatz_fec_transformer.py                         # Zusatz: lernt ein Tra
 python schritt2_hybrid.py --stufe 2                      # Hybrid: Netz liest Module (ca. 15 Min.)
 python vergleich.py schritt1_modell_stufe2.pt --hybrid schritt2_modulleser_stufe2.pt --stufe 2
 python schritt1_bild_zu_daten.py --stufe 2 --v2 --frisch --schritte 12000 --train 100000   # besseres End-to-End-Netz
+# Runde 3: zufaellige Maske, Version 3-Q mit 2 Bloecken, Chase-Dekoder
+python qr_allgemein.py                                   # Selbsttest fuer Versionen 1, 3, 5, 7
+python schritt3.py trainiere --version 3 --stufe Q --art hybrid
+python schritt3.py trainiere --version 3 --stufe Q --art e2e --schritte 10000
+python schritt3.py vergleiche --version 3 --stufe Q
 ```
 
 | Datei | Inhalt |
@@ -31,6 +36,8 @@ python schritt1_bild_zu_daten.py --stufe 2 --v2 --frisch --schritte 12000 --trai
 | `auswertung.py` | Kennzahlen für Raster-Vorhersagen (wird vom Zusatz genutzt) |
 | `zusatz_fec_transformer.py` | Zusatzexperiment: nur die Fehlerkorrektur lernen (Codewörter rein, Codewörter raus) |
 | `schritt2_hybrid.py` | Hybrid: Netz liest nur die Module, Reed-Solomon korrigiert |
+| `qr_allgemein.py` | Runde 3: beliebige Version/Stufe, Formatbits, Masken 0–7, Blockverschachtelung, Chase-Dekoder |
+| `schritt3.py` | Runde 3: Hybrid und End-to-End für beliebige Versionen trainieren und vergleichen |
 | `log_*.txt`, `vergleich_*.txt` | Ausgaben der Trainingsläufe und Vergleiche |
 
 ---
@@ -186,12 +193,52 @@ Schritte werden 5 % der Trainingsbeispiele durch neue ersetzt, damit das Netz we
   Verfahren 0–5 % schafft. Auch hier gilt: Das Netz liest besser ab, es überlistet RS nicht.
 - Der Hybrid bleibt klar vorn. Für Zuverlässigkeit ist „Netz liest, RS korrigiert“ derzeit der beste Weg.
 
+### Runde 3: zufällige Maske, größere Version, Chase-Dekoder
+
+Neu (`qr_allgemein.py`, `schritt3.py`):
+
+- **Zufällige Maske (0–7):** Der klassische Weg liest jetzt die **Formatinformation** (15 Bits, zweimal
+  im Code) und wählt die passende der 32 gültigen Kombinationen aus Stufe und Maske.
+- **Beliebige Version und Stufe**, getestet mit **Version 3-Q**: 29 × 29 Module, 32 Nutzbytes,
+  **2 Reed-Solomon-Blöcke** mit je 17 Daten- und 18 Prüfbytes, byteweise **verschachtelt**.
+  Jeder Block kann bis zu 9 kaputte Bytes reparieren.
+- **Chase-Dekoder (Soft-Decision):** Statt nur eine Antwort zu versuchen, erzeugt er viele Kandidaten
+  (unsichere Bytes als Ausfall, unsicherste Einzelbits umgedreht) und nimmt den, der am besten zu den
+  Grauwerten passt.
+
+Ergebnisse, Stufe-2-Schäden, je 2000 neue Codes mit zufälliger Maske (`vergleich3_v1L.txt`,
+`vergleich3_v3Q.txt`), Anteil mit **allen** Nutzbytes korrekt:
+
+| Verfahren | 1-L (17 Bytes) | 3-Q (32 Bytes, 2 Blöcke) |
+|---|--:|--:|
+| Orakel-Leser + RS | 47,5 % | 60,1 % |
+| Orakel-Leser + RS mit Ausfällen | 53,2 % | 65,8 % |
+| Orakel-Leser + **Chase** | 58,0 % | 67,9 % |
+| Hybrid + RS | 68,1 % | 71,5 % |
+| Hybrid + RS mit Ausfällen | 76,3 % | 83,5 % |
+| **Hybrid + Chase** | **80,6 %** | **84,1 %** |
+| End-to-End | 35,0 % | 0,4 % |
+
+Was man daraus lernt:
+
+- **Die zufällige Maske ist kein Problem.** Der Hybrid liest die Formatbits mit, und auch das
+  End-to-End-Netz lernt bei Version 1 alle 8 Masken (35 % statt 44 % mit fester Maske).
+- **Weiche Information hilft immer.** Mit Chase steigt der klassische Leser von 47,5 auf 58 %, der
+  Hybrid von 68 auf 81 %. Das ist genau der Teil, den die Theorie verspricht: Wer weiß, *wie sicher*
+  ein Bit ist, kann mehr korrigieren als die harte Grenze „3 Fehler je 7 Prüfbytes“.
+- **Bei Version 3-Q** profitiert der klassische Leser stark von der höheren Stufe Q (mehr Prüfbytes).
+  Bis 18 kaputte Codewörter schafft Chase 100 %, danach bricht er ein. Der Hybrid liest besser ab und
+  hält über 80 % bis etwa 35 kaputte Codewörter (gemessen am Orakel-Leser).
+- **End-to-End skaliert hier nicht.** Bei Version 3-Q muss das Netz 256 Bits auf einmal richtig
+  haben, dazu Maske, Zickzack und die Verschachtelung zweier Blöcke lernen. Nach 10 000 Schritten
+  liegt es noch bei 5–9 % Bitfehlern, und dann ist fast nie *alles* richtig. Mit GPU und viel längerem
+  Training würde das besser, aber der Hybrid zeigt, dass es diesen Umweg gar nicht braucht.
+
 **Nächste Schritte (Vorschlag):**
 
-1. Zufällige Maske statt Maske 0, dann größere Versionen mit Blockverschachtelung.
-2. Ein echter Soft-Decision-Dekoder für RS (z. B. Chase oder Koetter-Vardy) statt des einfachen
-   Ausfall-Probierens, als stärkerer klassischer Gegner.
-3. End-to-End mit GPU und deutlich mehr Training.
+1. End-to-End auf einer GPU (eigener Rechner mit Nvidia-Karte oder Google Colab), z. B. 200 000 Schritte.
+2. Größere Versionen (5-Q mit 4 Blöcken, 7-M) mit dem Hybrid, der sich gut übertragen lässt.
+3. Ein stärkerer Soft-Decision-Dekoder (Koetter-Vardy) als nächster klassischer Gegner.
 4. Text statt Zufallsbytes als getrenntes Experiment: Wie viel bringt Sprach-Vorwissen?
 
 **Warum Zufallsbytes und kein Text?** Text (ASCII) hat Bit 7 fast immer = 0 und eine schiefe
@@ -237,15 +284,18 @@ gewölbte Flächen (Flasche, Dose) · Linsenverzerrung (Weitwinkel) · Spiegelun
 invertierte Codes (hell auf dunkel) · gespiegelte Codes · Farbe/farbige Codes · Moiré beim Abfilmen
 von Bildschirmen · Druckfehler (Module zu dick/dünn, Tintenverlauf) · fehlende oder zu kleine
 Ruhezone · Logo in der Mitte · mehrere Codes in einem Bild · Code nur teilweise im Bild ·
-starke Drehungen (90°, 180°) · sehr kleine Codes (weniger als 4 Pixel pro Modul) · andere Versionen
-als 1 · andere Masken als 0 · andere Fehlerkorrekturstufen als L.
+starke Drehungen (90°, 180°) · sehr kleine Codes (weniger als 4 Pixel pro Modul) · gemischte
+Versionen in einem Modell (jedes Modell kennt genau eine Version) · Versionen ab 7 (Versionsinfo) nur
+im Selbsttest, nicht trainiert.
+
+Seit Runde 3 abgedeckt: zufällige Masken 0–7, Version 3-Q mit 2 verschachtelten Blöcken.
 
 ---
 
-## 7. Annahmen dieser ersten Version
+## 7. Annahmen
 
-- Nur **Version 1, Stufe L, Maske 0**, 17 Zufallsbytes im Byte-Modus. Damit kennt das Netz
-  Maske und Formatinfo implizit. Der nächste Schritt wäre eine zufällige Maske.
+- Runde 1–2: nur **Version 1, Stufe L, Maske 0**, 17 Zufallsbytes im Byte-Modus.
+  Runde 3: zufällige Maske, Version 1-L und 3-Q. Immer Byte-Modus mit voller Länge.
 - Bilder sind synthetisch (gerendert und künstlich verschmutzt), keine Handyfotos.
 - Der klassische Gegner bekommt die **wahre Geometrie** geschenkt (Orakel). Das ist absichtlich
   großzügig, damit das Netz nicht nur gegen einen schwachen Leser gewinnt.
