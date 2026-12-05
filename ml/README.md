@@ -37,7 +37,8 @@ python schritt3.py vergleiche --version 3 --stufe Q
 | `zusatz_fec_transformer.py` | Zusatzexperiment: nur die Fehlerkorrektur lernen (Codewörter rein, Codewörter raus) |
 | `schritt2_hybrid.py` | Hybrid: Netz liest nur die Module, Reed-Solomon korrigiert |
 | `qr_allgemein.py` | Runde 3: beliebige Version/Stufe, Formatbits, Masken 0–7, Blockverschachtelung, Chase-Dekoder |
-| `schritt3.py` | Runde 3: Hybrid und End-to-End für beliebige Versionen trainieren und vergleichen |
+| `schritt3.py` | Runde 3: Hybrid und End-to-End für beliebige Versionen trainieren und vergleichen (nutzt eine GPU automatisch) |
+| `GPU_ANLEITUNG.md`, `gpu_colab.ipynb` | Training auf der Grafikkarte: Google Colab oder eigener Rechner |
 | `log_*.txt`, `vergleich_*.txt` | Ausgaben der Trainingsläufe und Vergleiche |
 
 ---
@@ -236,7 +237,7 @@ Was man daraus lernt:
 
 **Nächste Schritte (Vorschlag):**
 
-1. End-to-End auf einer GPU (eigener Rechner mit Nvidia-Karte oder Google Colab), z. B. 200 000 Schritte.
+1. End-to-End auf einer GPU: vorbereitet in `GPU_ANLEITUNG.md` und `gpu_colab.ipynb` (Colab oder eigener Rechner).
 2. Größere Versionen (5-Q mit 4 Blöcken, 7-M) mit dem Hybrid, der sich gut übertragen lässt.
 3. Ein stärkerer Soft-Decision-Dekoder (Koetter-Vardy) als nächster klassischer Gegner.
 4. Text statt Zufallsbytes als getrenntes Experiment: Wie viel bringt Sprach-Vorwissen?
