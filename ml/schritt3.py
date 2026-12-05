@@ -27,6 +27,8 @@ import qr_werkzeuge as w
 from qr_allgemein import QrTyp
 
 torch.set_num_threads(4)
+# Grafikkarte (CUDA) benutzen, wenn vorhanden, sonst CPU
+GERAET = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
 # ------------------------------------------------------------------ Daten
@@ -106,7 +108,7 @@ def dateiname(typ, art):
 
 def trainiere(a):
     typ = QrTyp(a.version, a.stufe)
-    print(typ, flush=True)
+    print(typ, "| Geraet:", GERAET, flush=True)
     t0 = time.time()
     xb, yr, nutz = erzeuge_daten(typ, a.train, 1)
     print(f"Daten erzeugt in {time.time()-t0:.0f}s", flush=True)
@@ -118,24 +120,29 @@ def trainiere(a):
         modell = BildZuDaten(typ)
         Y = torch.from_numpy(np.stack([np.unpackbits(np.frombuffer(d, np.uint8)) for d in nutz])).float()
     print("Parameter:", sum(p.numel() for p in modell.parameters()), flush=True)
-    opt = torch.optim.AdamW(modell.parameters(), 2e-3, weight_decay=0.01)
-    sched = torch.optim.lr_scheduler.OneCycleLR(opt, 2e-3, total_steps=a.schritte)
+    modell = modell.to(GERAET)
+    lr = 2e-3 * (a.batch / 64) ** 0.5          # groessere Stapel vertragen eine etwas hoehere Lernrate
+    opt = torch.optim.AdamW(modell.parameters(), lr, weight_decay=0.01)
+    sched = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=a.schritte)
     rng = np.random.default_rng(0)
     t0 = time.time()
     for s in range(1, a.schritte + 1):
-        idx = torch.from_numpy(rng.integers(0, a.train, 64))
-        logits = modell(bild_tensor(X[idx]))
-        loss = F.binary_cross_entropy_with_logits(logits, Y[idx])
+        idx = torch.from_numpy(rng.integers(0, a.train, a.batch))
+        ziel_y = Y[idx].to(GERAET, non_blocking=True)
+        logits = modell(bild_tensor(X[idx]).to(GERAET, non_blocking=True))
+        loss = F.binary_cross_entropy_with_logits(logits, ziel_y)
         opt.zero_grad(); loss.backward(); opt.step(); sched.step()
         if a.art == "e2e" and s % 500 == 0:          # frische Daten gegen Auswendiglernen
-            n_neu = a.train // 20
+            n_neu = int(a.train * a.frisch)
             nb, _, nn_ = erzeuge_daten(typ, n_neu, 10_000 + s)
             ziel = torch.from_numpy(rng.choice(a.train, n_neu, replace=False))
             X[ziel] = torch.from_numpy(nb)
             Y[ziel] = torch.from_numpy(np.stack([np.unpackbits(np.frombuffer(d, np.uint8)) for d in nn_])).float()
         if s % 250 == 0:
-            fehler = ((logits > 0).float() != Y[idx]).float().mean().item()
+            fehler = ((logits > 0).float() != ziel_y).float().mean().item()
             print(f"Schritt {s:5d}  Verlust {loss.item():.4f}  Bitfehler {fehler*100:.2f}%  ({time.time()-t0:.0f}s)", flush=True)
+        if s % 5000 == 0:                            # Zwischenstand sichern (z. B. falls Colab abbricht)
+            torch.save(modell.state_dict(), dateiname(typ, a.art))
     torch.save(modell.state_dict(), dateiname(typ, a.art))
     print("gespeichert:", dateiname(typ, a.art))
 
@@ -149,12 +156,12 @@ def vergleiche(a):
     X = bild_tensor(torch.from_numpy(bilder))
 
     def netz_ausgabe(modell):
-        modell.eval()
+        modell.to(GERAET).eval()
         with torch.no_grad():
-            return torch.cat([modell(X[i:i + 128]) for i in range(0, a.n, 128)]).numpy()
+            return torch.cat([modell(X[i:i + 128].to(GERAET)).cpu() for i in range(0, a.n, 128)]).numpy()
 
-    leser = ModulLeser(typ); leser.load_state_dict(torch.load(dateiname(typ, "hybrid")))
-    e2e = BildZuDaten(typ); e2e.load_state_dict(torch.load(dateiname(typ, "e2e")))
+    leser = ModulLeser(typ); leser.load_state_dict(torch.load(dateiname(typ, "hybrid"), map_location="cpu"))
+    e2e = BildZuDaten(typ); e2e.load_state_dict(torch.load(dateiname(typ, "e2e"), map_location="cpu"))
     weich_netz = netz_ausgabe(leser)
     bits_e2e = (netz_ausgabe(e2e) > 0).astype(np.uint8)
 
@@ -204,6 +211,9 @@ def main():
     t.add_argument("--art", choices=["hybrid", "e2e"], required=True)
     t.add_argument("--schritte", type=int, default=6000)
     t.add_argument("--train", type=int, default=80000)
+    t.add_argument("--batch", type=int, default=64, help="Beispiele pro Schritt (GPU: 256)")
+    t.add_argument("--frisch", type=float, default=0.05,
+                   help="Anteil des Datensatzes, der alle 500 Schritte erneuert wird (nur e2e)")
     v = sub.add_parser("vergleiche")
     v.add_argument("--version", type=int, default=1)
     v.add_argument("--stufe", default="L")
