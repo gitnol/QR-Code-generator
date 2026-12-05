@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob: mediastream:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0e1116">
+<title>QR-Netz-Test</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header>
+  <h1>QR-Netz-Test</h1>
+  <span id="status">lädt …</span>
+</header>
+
+<section class="kamera">
+  <video id="video" playsinline muted></video>
+  <canvas id="overlay"></canvas>
+  <div id="kein-bild" class="hinweis">Kamera starten oder ein Foto laden.<br><a href="testkarte.html">Testkarte zum Ausdrucken</a></div>
+</section>
+
+<section class="knoepfe">
+  <button id="start" disabled>Kamera starten</button>
+  <label class="knopf" id="foto-label">Foto laden<input type="file" id="foto" accept="image/*" hidden></label>
+  <button id="licht" hidden>Licht</button>
+</section>
+
+<section class="live">
+  <div class="leser"><span>Netz + Chase</span><b id="r-netz">–</b></div>
+  <div class="leser"><span>Netz + nur RS</span><b id="r-hart">–</b></div>
+  <div class="leser"><span>zxing</span><b id="r-zxing">–</b></div>
+  <div class="leser"><span>BarcodeDetector</span><b id="r-nativ">–</b></div>
+  <div class="detail" id="detail"></div>
+  <div class="netzbilder">
+    <figure><canvas id="c-sieht" width="124" height="124"></canvas><figcaption>Netz sieht</figcaption></figure>
+    <figure><canvas id="c-liest" width="29" height="29"></canvas><figcaption>Netz liest (grau = unsicher)</figcaption></figure>
+  </div>
+</section>
+
+<section class="messen">
+  <label>Code vor der Kamera:
+    <select id="code-wahl"><option value="">automatisch (am Inhalt)</option></select>
+  </label>
+  <button id="messen" disabled>Messen (10 Bilder)</button>
+  <div id="mess-status"></div>
+</section>
+
+<section>
+  <h2>Trefferzähler</h2>
+  <p class="klein">Zahl = richtig gelesen von Versuchen, in Klammern <b>falsch</b> gelesen (falscher Inhalt, gefährlicher als gar keiner).</p>
+  <table id="tabelle"><thead><tr><th>Code</th><th>Versuche</th><th>Netz + Chase</th><th>Netz + RS</th><th>zxing</th><th>Barcode&shy;Detector</th></tr></thead><tbody></tbody></table>
+  <div class="knoepfe">
+    <button id="zuruecksetzen">Zähler zurücksetzen</button>
+    <button id="herunterladen">Messbilder herunterladen</button>
+  </div>
+</section>
+<footer class="klein">Netz aus ml/schritt3.py (Hybrid, Runde 3) · Ecken: zxing-wasm · Netz-Laufzeit: onnxruntime-web</footer>
+</body>
+</html>
