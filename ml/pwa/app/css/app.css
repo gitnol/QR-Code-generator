@@ -1,0 +1,31 @@
+:root{color-scheme:dark;--bg:#0e1116;--karte:#171b22;--rand:#2a313c;--text:#e6e9ee;--grau:#8b95a3;--gut:#3fb950;--schlecht:#f85149;--akzent:#4c9aff}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);padding:0 12px 24px;max-width:720px;margin-inline:auto}
+header{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0}
+h1{font-size:1.2rem;margin:0} h2{font-size:1rem;margin:18px 0 6px}
+#status{color:var(--grau);font-size:.85rem}
+.kamera{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:4/3}
+.kamera video,.kamera canvas#overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.hinweis{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;color:var(--grau)}
+a{color:var(--akzent)}
+.knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button,.knopf{background:var(--karte);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:10px 14px;font-size:.95rem;cursor:pointer}
+button:disabled{opacity:.5}
+button.an{border-color:var(--akzent)}
+.live{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.leser{background:var(--karte);border:1px solid var(--rand);border-radius:8px;padding:8px}
+.leser span{display:block;font-size:.75rem;color:var(--grau)}
+.leser b{font-family:ui-monospace,monospace;font-size:.85rem;word-break:break-all}
+.richtig{color:var(--gut)} .falsch{color:var(--schlecht)}
+.detail{grid-column:1/-1;font-size:.8rem;color:var(--grau);min-height:1.2em}
+.netzbilder{grid-column:1/-1;display:flex;gap:12px}
+.netzbilder figure{margin:0} .netzbilder canvas{width:124px;height:124px;image-rendering:pixelated;background:#fff;border-radius:4px}
+.netzbilder figcaption{font-size:.75rem;color:var(--grau)}
+.messen{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+select{background:var(--karte);color:var(--text);border:1px solid var(--rand);border-radius:6px;padding:6px}
+#mess-status{font-size:.85rem;color:var(--grau)}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th,td{border-bottom:1px solid var(--rand);padding:5px 4px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+.klein{font-size:.8rem;color:var(--grau)}
