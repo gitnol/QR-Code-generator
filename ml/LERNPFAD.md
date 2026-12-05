@@ -16,6 +16,8 @@ qr-fec-netz/
     ├── vergleich.py             ← Netz gegen klassische Fehlerkorrektur
     ├── auswertung.py            ← Hilfsfunktionen für Kennzahlen
     ├── schritt2_hybrid.py       ← Hybrid: Netz liest Module, Reed-Solomon korrigiert
+    ├── qr_allgemein.py          ← Runde 3: jede Version, Masken 0–7, Blöcke, Chase-Dekoder
+    ├── schritt3.py              ← Runde 3: Training und Vergleich für jede Version
     ├── zusatz_fec_transformer.py← Zusatz: lernt ein Transformer Reed-Solomon?
     └── log_*.txt, vergleich_*.txt ← Ausgaben meiner Läufe zum Nachlesen
 ```
@@ -147,6 +149,28 @@ Reed-Solomon korrigiert optimal.
 man die Formel und lässt das Netz den Teil machen, für den es keine Formel gibt (Ablesen aus
 unsauberen Bildern).
 
+## Schritt 8 – Zufällige Maske, größere Version, Chase (Runde 3)
+
+**Lesen:** `ml/qr_allgemein.py`. Achte auf `QrTyp` (rechnet Größe, Blöcke und Verschachtelung aus),
+`lies_format` (findet Stufe und Maske), `entschachteln` und `rs_block` mit dem Chase-Verfahren.
+
+```bash
+python qr_allgemein.py
+```
+
+**Was passiert:** Für die Versionen 1-L, 3-Q, 5-Q und 7-M wird angezeigt, wie viele Blöcke es gibt.
+Dann werden je 20 Codes mit zufälliger Maske erzeugt, kaputt gemacht und wieder gelesen.
+
+Training und Vergleich für Version 3-Q (zusammen ca. 1,5 Stunden auf 4 CPU-Kernen):
+
+```bash
+python schritt3.py trainiere --version 3 --stufe Q --art hybrid
+python schritt3.py trainiere --version 3 --stufe Q --art e2e --schritte 10000
+python schritt3.py vergleiche --version 3 --stufe Q
+```
+
+**Vergleich mit meinem Lauf:** `ml/vergleich3_v3Q.txt`. Achte auf die Spalten „K chase“ und „H chase“.
+
 ## Begriffe zum Nachschlagen
 
 | Begriff | kurz erklärt |
@@ -161,4 +185,7 @@ unsauberen Bildern).
 | Epoche / Schritt | ein Schritt = ein Stapel Beispiele (hier 64) |
 | Überanpassung | Netz ist auf Trainingsdaten gut, auf neuen schlechter |
 | Hybrid | Netz für das Ablesen, klassische Formel für die Fehlerkorrektur |
+| Formatinformation | 15 Bits nahe den Ecken: verraten Fehlerkorrekturstufe und Maske |
+| Block / Verschachtelung | große Codes teilen die Bytes auf mehrere RS-Blöcke auf und mischen sie, damit ein Fleck nicht einen Block allein trifft |
+| Soft-Decision / Chase | Fehlerkorrektur, die auch weiß, wie sicher jedes Bit gelesen wurde |
 | Erweiterte Faltung (dilation) | Filter mit Lücken: sieht einen größeren Bildausschnitt bei gleich vielen Gewichten |

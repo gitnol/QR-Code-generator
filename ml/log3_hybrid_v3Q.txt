@@ -1,0 +1,28 @@
+Version 3-Q: 29x29 Module, 2 Block/Bloecke, Daten [17, 17] + je 18 ECC, 32 Nutzbytes
+Daten erzeugt in 148s
+Parameter: 128625
+Schritt   250  Verlust 0.4502  Bitfehler 25.46%  (73s)
+Schritt   500  Verlust 0.3833  Bitfehler 22.52%  (148s)
+Schritt   750  Verlust 0.3646  Bitfehler 19.84%  (224s)
+Schritt  1000  Verlust 0.2509  Bitfehler 11.81%  (298s)
+Schritt  1250  Verlust 0.2126  Bitfehler 9.32%  (375s)
+Schritt  1500  Verlust 0.1767  Bitfehler 7.56%  (447s)
+Schritt  1750  Verlust 0.1254  Bitfehler 4.92%  (523s)
+Schritt  2000  Verlust 0.1256  Bitfehler 4.76%  (598s)
+Schritt  2250  Verlust 0.1187  Bitfehler 4.88%  (677s)
+Schritt  2500  Verlust 0.1040  Bitfehler 4.12%  (749s)
+Schritt  2750  Verlust 0.0874  Bitfehler 3.32%  (825s)
+Schritt  3000  Verlust 0.1062  Bitfehler 4.41%  (900s)
+Schritt  3250  Verlust 0.0928  Bitfehler 3.82%  (974s)
+Schritt  3500  Verlust 0.0680  Bitfehler 2.65%  (1050s)
+Schritt  3750  Verlust 0.0811  Bitfehler 3.14%  (1126s)
+Schritt  4000  Verlust 0.0793  Bitfehler 3.10%  (1201s)
+Schritt  4250  Verlust 0.0713  Bitfehler 2.75%  (1275s)
+Schritt  4500  Verlust 0.0632  Bitfehler 2.34%  (1347s)
+Schritt  4750  Verlust 0.0640  Bitfehler 2.55%  (1424s)
+Schritt  5000  Verlust 0.0752  Bitfehler 2.87%  (1498s)
+Schritt  5250  Verlust 0.0565  Bitfehler 2.15%  (1574s)
+Schritt  5500  Verlust 0.0611  Bitfehler 2.27%  (1647s)
+Schritt  5750  Verlust 0.0623  Bitfehler 2.54%  (1724s)
+Schritt  6000  Verlust 0.0600  Bitfehler 2.40%  (1801s)
+gespeichert: schritt3_hybrid_v3Q.pt
